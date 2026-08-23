@@ -121,6 +121,9 @@ export interface EditorHandlers {
 /** Remembered open/closed state of the World settings disclosure. */
 const WORLD_SETTINGS_KEY = 'simon-says:ui:world-settings';
 
+/** Where the docs and the issue tracker live. */
+const REPO_URL = 'https://github.com/memory-palaces/simon-says';
+
 export class EditorPanel {
   private readonly root: HTMLElement;
   /** Default open: the knobs are worth finding once, then you fold them away. */
@@ -395,6 +398,46 @@ export class EditorPanel {
 
     // --- Everything that configures THIS world, in one collapsible group -------
     this.root.appendChild(this.worldSettingsSection(palace));
+
+    // --- Where to go next ------------------------------------------------------
+    this.root.appendChild(this.moreSection());
+  }
+
+  /**
+   * A short "there is more than this panel" footer. Plenty of the app's range —
+   * building your own worlds, running image generation offline, portals — is only
+   * documented in the README, which nobody reads if they arrived via the hosted
+   * link. One line each, pointing at the relevant section.
+   */
+  private moreSection(): HTMLElement {
+    const wrap = div('editor-more');
+    const title = div('ctrl-title');
+    title.textContent = 'More you can do';
+    wrap.appendChild(title);
+
+    const list = document.createElement('ul');
+    list.className = 'more-list';
+    const items: Array<[string, string]> = [
+      ['Walk a space you know', 'Drop in your own <code>.glb</code> — a phone scan of your home, or a floor plan you blocked out in Blender.#making-your-own-world'],
+      ['Build a world from kit pieces', 'Assemble a street or dungeon from free CC0 parts, the way the bundled worlds were made.#design-your-own-town-from-the-kenney-kits'],
+      ['Generate images offline & free', 'Point the app at a local ComfyUI instead of a cloud key — nothing leaves your machine.#image-generation-optional'],
+      ['Link palaces with portals', 'Press <kbd>P</kbd> in walk mode to place a doorway into another world; <kbd>M</kbd> maps them.#using-it'],
+      ['Own your data', 'A palace is a plain <code>.json</code> file. No account, no server, nothing uploaded.#how-a-palace-is-stored'],
+    ];
+    for (const [label, rest] of items) {
+      const [text, anchor] = rest.split('#');
+      const li = document.createElement('li');
+      li.innerHTML = `<a href="${REPO_URL}#${anchor}" target="_blank" rel="noopener">${label}</a> — ${text}`;
+      list.appendChild(li);
+    }
+    wrap.appendChild(list);
+
+    const foot = div('settings-hint');
+    foot.innerHTML =
+      `<a href="${REPO_URL}" target="_blank" rel="noopener">Full README on GitHub</a> · ` +
+      `<a href="${REPO_URL}/issues" target="_blank" rel="noopener">Report a bug / suggest something</a>`;
+    wrap.appendChild(foot);
+    return wrap;
   }
 
   /** Manage free-standing decor: elements placed for ambiance, no locus attached. */
